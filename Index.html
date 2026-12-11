@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kamui Portal • Safe Details</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: #0a0a0a; color: #eee; overflow-x: hidden; min-height: 100vh; }
+
+  /* ========== KAMUI INTRO ========== */
+  #kamui-screen {
+    position: fixed; inset: 0; background: #000; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  .kamui-portal {
+    width: 280px; height: 280px; border-radius: 50%;
+    background: radial-gradient(circle, #1a0000 20%, #4a0000 50%, #000 80%);
+    box-shadow: 0 0 80px #ff0000, inset 0 0 60px #ff2222;
+    animation: kamuiSpin 3s linear infinite, kamuiPulse 1.5s ease-in-out infinite;
+    position: relative;
+  }
+  .kamui-portal::before {
+    content: ''; position: absolute; inset: 20px; border-radius: 50%;
+    border: 3px solid rgba(255,50,50,0.6);
+    animation: kamuiSpin 2s linear infinite reverse;
+  }
+  .kamui-portal::after {
+    content: 'KAMUI'; position: absolute; inset: 0; display: flex;
+    align-items: center; justify-content: center; font-size: 22px;
+    font-weight: 700; letter-spacing: 6px; color: #ff4444;
+    text-shadow: 0 0 15px #ff0000;
+  }
+  @keyframes kamuiSpin { to { transform: rotate(360deg); } }
+  @keyframes kamuiPulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  /* ========== MAIN APP ========== */
+  #app { display: none; min-height: 100vh; }
+
+  /* Red dark background animation */
+  .bg-red {
+    position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(ellipse at center, #2a0000 0%, #0d0000 60%, #000 100%);
+  }
+  .bg-red::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(80,0,0,0.08) 40px, rgba(80,0,0,0.08) 80px);
+    animation: bgMove 20s linear infinite;
+  }
+  @keyframes bgMove { to { background-position: 160px 160px; } }
+
+  .container { max-width: 520px; margin: 0 auto; padding: 40px 20px; }
+
+  .safe-text {
+    text-align: center; margin-bottom: 35px; line-height: 1.7;
+  }
+  .safe-text h1 {
+    font-size: 1.8rem; color: #ff5555; margin-bottom: 12px;
+    text-shadow: 0 0 20px rgba(255,0,0,0.5);
+  }
+  .safe-text p {
+    font-size: 1.05rem; color: #ccc;
+  }
+  .safe-text .highlight {
+    color: #ff8888; font-weight: 600;
+  }
+
+  /* Form */
+  .form-card {
+    background: rgba(30,0,0,0.7); border: 1px solid #5a0000;
+    border-radius: 16px; padding: 30px; backdrop-filter: blur(8px);
+    box-shadow: 0 0 40px rgba(180,0,0,0.25);
+  }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; margin-bottom: 6px; color: #ff9999; font-size: 0.95rem; }
+  input {
+    width: 100%; padding: 14px 16px; border-radius: 10px;
+    border: 1px solid #6a0000; background: #1a0000; color: #fff;
+    font-size: 1rem; outline: none; transition: 0.25s;
+  }
+  input:focus { border-color: #ff4444; box-shadow: 0 0 12px rgba(255,50,50,0.4); }
+  button {
+    width: 100%; padding: 15px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #cc0000, #880000);
+    color: white; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+    transition: 0.3s; letter-spacing: 1px;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,0,0,0.4); }
+
+  /* Success + Tips pages */
+  #success-section, #tips-section, #reincarnation-section { display: none; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: none; } }
+
+  .tips-card {
+    background: rgba(20,0,0,0.75); border: 1px solid #550000;
+    border-radius: 16px; padding: 28px; margin-bottom: 20px;
+  }
+  .tips-card h2 { color: #ff6666; margin-bottom: 14px; }
+  .tips-card ul { padding-left: 20px; line-height: 1.8; color: #ddd; }
+  .nav-btns { display: flex; gap: 12px; margin-top: 25px; }
+  .nav-btns button { flex: 1; }
+
+  /* Blue Reincarnation */
+  #reincarnation-section {
+    text-align: center; padding: 60px 20px;
+  }
+  .reincarnation-portal {
+    width: 260px; height: 260px; margin: 0 auto 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #001a2a 10%, #003366 40%, #000 80%);
+    box-shadow: 0 0 90px #0099ff, inset 0 0 50px #00aaff;
+    animation: reincarnate 4s ease-in-out infinite;
+    position: relative;
+  }
+  .reincarnation-portal::before {
+    content: ''; position: absolute; inset: 25px; border-radius: 50%;
+    border: 4px solid rgba(0,150,255,0.5);
+    animation: kamuiSpin 3s linear infinite;
+  }
+  .reincarnation-portal::after {
+    content: 'REINCARNATION'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; letter-spacing: 3px; color: #66ccff;
+    text-shadow: 0 0 15px #00aaff;
+  }
+  @keyframes reincarnate {
+    0%,100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.12) rotate(180deg); }
+  }
+
+  /* ========== ADMIN ========== */
+  #admin-section { display: none; max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+  .admin-header {
+    display: flex; gap: 20px; align-items: center; margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+  .char-box {
+    width: 140px; height: 180px; border-radius: 12px;
+    background: #1a0000; border: 2px solid #660000;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; color: #ff6666; font-size: 0.9rem;
+    text-align: center; overflow: hidden;
+  }
+  .char-box img { width: 100%; height: 100%; object-fit: cover; }
+  table {
+    width: 100%; border-collapse: collapse; background: rgba(20,0,0,0.6);
+    border-radius: 12px; overflow: hidden;
+  }
+  th, td { padding: 14px 12px; text-align: left; border-bottom: 1px solid #440000; }
+  th { background: #3a0000; color: #ff8888; }
+  .admin-login { max-width: 360px; margin: 80px auto; text-align: center; }
+  .admin-login input { margin-bottom: 15px; }
+
+  .top-nav {
+    position: fixed; top: 15px; right: 15px; z-index: 100;
+  }
+  .top-nav button {
+    width: auto; padding: 8px 18px; font-size: 0.85rem;
+    background: rgba(80,0,0,0.8);
+  }
+</style>
+</head>
+<body>
+
+<!-- KAMUI INTRO -->
+<div id="kamui-screen">
+  <div class="kamui-portal"></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="bg-red"></div>
+
+  <div class="top-nav">
+    <button onclick="showAdminLogin()">Admin</button>
+  </div>
+
+  <!-- FORM SECTION -->
+  <div id="form-section" class="container">
+    <div class="safe-text">
+      <h1>Safe Details Portal</h1>
+      <p>
+        Only <span class="highlight">Name • Number • Date of Birth</span> are collected.<br>
+        These records stay in <span class="highlight">your Admin Dashboard</span> only.<br>
+        It is safe. Save your details.
+      </p>
+    </div>
+
+    <div class="form-card">
+      <form id="detailsForm" onsubmit="return submitDetails(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="name" required placeholder="Enter your full name">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="number" required placeholder="Enter phone number">
+        </div>
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" id="dob" required>
+        </div>
+        <button type="submit">Save Details</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SUCCESS + TIPS -->
+  <div id="success-section" class="container">
+    <div class="tips-card" style="text-align:center;">
+      <h2 style="color:#55ff88;">✓ Details Saved Successfully</h2>
+      <p style="margin-top:10px;color:#aaa;">Your information is now in the Admin Dashboard.</p>
+    </div>
+
+    <div id="tips-section">
+      <!-- Page 1 -->
+      <div class="page active" id="page1">
+        <div class="tips-card">
+          <h2>Page 1 • Daily Habits</h2>
+          <ul>
+            <li>Wake up at the same time every day</li>
+            <li>Drink water first thing in the morning</li>
+            <li>Write 3 things you are grateful for</li>
+            <li>Move your body for at least 20 minutes</li>
+            <li>Sleep 7–8 hours without screens before bed</li>
+          </ul>
+        </div>
+        <div class="nav-btns">
+          <button onclick="nextPage(2)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Page 2 -->
+      <div class="page" id="page2">
+        <div class="tips-card">
+          <h2>Page 2 • Focus Tricks</h2>
+          <ul>
+            <li>Use the 25-minute Pomodoro timer</li>
+            <li>Put phone in another room while working</li>
+            <li>Start with the hardest task first</li>
+            <li>Keep only one tab open</li>
+            <li>Review goals every Sunday night</li>
+          </ul>
+        </div>
+        <div class="nav-btns">
+          <button onclick="prevPage(1)">← Back</button>
+          <button onclick="nextPage(3)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Page 3 -->
+      <div class="page" id="page3">
+        <div class="tips-card">
+          <h2>Page 3 • Growth Mindset</h2>
+          <ul>
+            <li>Progress > Perfection</li>
+            <li>Fail fast, learn faster</li>
+            <li>Protect your energy from negative people</li>
+            <li>Read 10 pages of a good book daily</li>
+            <li>Be consistent even when motivation is low</li>
+          </ul>
+        </div>
+        <div class="nav-btns">
+          <button onclick="prevPage(2)">← Back</button>
+          <button onclick="showReincarnation()">Next → Reincarnation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REINCARNATION -->
+  <div id="reincarnation-section">
+    <div class="reincarnation-portal"></div>
+    <h2 style="color:#66ccff; margin-bottom:15px;">Blue Reincarnation</h2>
+    <p style="color:#99aacc; max-width:400px; margin:0 auto 30px;">
+      The cycle continues. New path unlocked.
+    </p>
+    <button onclick="location.reload()" style="max-width:220px; margin:0 auto; display:block;">
+      Return to Start
+    </button>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="admin-login" class="admin-login" style="display:none;">
+  <div class="form-card">
+    <h2 style="color:#ff6666; margin-bottom:20px;">Admin Dashboard</h2>
+    <input type="password" id="adminPass" placeholder="Enter password">
+    <button onclick="checkAdmin()">Enter</button>
+    <p id="adminError" style="color:#ff4444; margin-top:12px; display:none;">Wrong password</p>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="admin-section">
+  <div class="admin-header">
+    <div class="char-box">
+      <!-- Replace with actual image if you have one -->
+      <div style="font-size:40px;">👁</div>
+      <div>Obito</div>
+    </div>
+    <div class="char-box">
+      <div style="font-size:40px;">🌸</div>
+      <div>Rin</div>
+    </div>
+    <div>
+      <h2 style="color:#ff6666;">Admin Dashboard</h2>
+      <p style="color:#aaa; margin-top:6px;">All submitted records</p>
+      <button onclick="logoutAdmin()" style="width:auto; margin-top:12px; padding:8px 16px; font-size:0.9rem;">Logout</button>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Number</th>
+        <th>Date of Birth</th>
+        <th>Submitted At</th>
+      </tr>
+    </thead>
+    <tbody id="recordsBody">
+      <!-- records will appear here -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // Kamui intro 3 seconds
+  setTimeout(() => {
+    document.getElementById('kamui-screen').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('kamui-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+    }, 800);
+  }, 3000);
+
+  // Save details
+  function submitDetails(e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const number = document.getElementById('number').value.trim();
+    const dob = document.getElementById('dob').value;
+
+    const records = JSON.parse(localStorage.getItem('portalRecords') || '[]');
+    records.push({
+      name,
+      number,
+      dob,
+      time: new Date().toLocaleString()
+    });
+    localStorage.setItem('portalRecords', JSON.stringify(records));
+
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('success-section').style.display = 'block';
+    return false;
+  }
+
+  // Tips pages
+  function nextPage(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + n).classList.add('active');
+  }
+  function prevPage(n) {
+    nextPage(n);
+  }
+
+  // Reincarnation
+  function showReincarnation() {
+    document.getElementById('success-section').style.display = 'none';
+    document.getElementById('reincarnation-section').style.display = 'block';
+  }
+
+  // Admin
+  function showAdminLogin() {
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('admin-login').style.display = 'block';
+    document.getElementById('admin-section').style.display = 'none';
+  }
+
+  function checkAdmin() {
+    const pass = document.getElementById('adminPass').value;
+    if (pass === 'gudwin0098') {
+      document.getElementById('admin-login').style.display = 'none';
+      document.getElementById('admin-section').style.display = 'block';
+      loadRecords();
+    } else {
+      document.getElementById('adminError').style.display = 'block';
+    }
+  }
+
+  function loadRecords() {
+    const records = JSON.parse(localStorage.getItem('portalRecords') || '[]');
+    const tbody = document.getElementById('recordsBody');
+    tbody.innerHTML = '';
+    if (records.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">No records yet</td></tr>';
+      return;
+    }
+    records.forEach((r, i) => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.name}</td>
+          <td>${r.number}</td>
+          <td>${r.dob}</td>
+          <td>${r.time}</td>
+        </tr>`;
+    });
+  }
+
+  function logoutAdmin() {
+    document.getElementById('admin-section').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('adminPass').value = '';
+  }
+</script>
+</body>
+</html>
